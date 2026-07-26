@@ -1,0 +1,80 @@
+# 카메라 목록 — 보유한 RTSP 주소로 교체하세요.
+#  id:        영문/숫자/-/_ (LiveKit 참가자 ID로 사용됨)
+#  type:      cctv | drone | truck
+#  transcode: true 시 H.264 재인코딩(카메라가 H.265 등 RTMP 비호환 코덱일 때)
+#
+# 아래 CCTV 항목은 대전 주요 지점 좌표를 넣은 예시이며 rtsp 주소는 자리표시자입니다.
+# drone 항목 2개는 --profile demo 실행 시 mediamtx 테스트 스트림으로 바로 동작합니다.
+
+cameras:
+  - id: cctv-city-hall
+    name: 대전시청 네거리
+    type: cctv
+    lat: 36.3504
+    lon: 127.3845
+    rtsp: rtsp://CHANGE_ME:554/stream1
+
+  - id: cctv-dunsan
+    name: 둔산동 교차로
+    type: cctv
+    lat: 36.3512
+    lon: 127.3778
+    rtsp: rtsp://CHANGE_ME:554/stream2
+
+  - id: cctv-daejeon-station
+    name: 대전역 광장
+    type: cctv
+    lat: 36.3320
+    lon: 127.4340
+    rtsp: rtsp://CHANGE_ME:554/stream3
+
+  - id: cctv-yuseong
+    name: 유성온천네거리
+    type: cctv
+    lat: 36.3540
+    lon: 127.3410
+    rtsp: rtsp://CHANGE_ME:554/stream4
+
+  - id: cctv-govcomplex
+    name: 정부청사역
+    type: cctv
+    lat: 36.3600
+    lon: 127.3890
+    rtsp: rtsp://CHANGE_ME:554/stream5
+
+  - id: cctv-jungangro
+    name: 중앙로역
+    type: cctv
+    lat: 36.3283
+    lon: 127.4250
+    rtsp: rtsp://CHANGE_ME:554/stream6
+
+  - id: cctv-sintanjin
+    name: 신탄진역
+    type: cctv
+    lat: 36.4450
+    lon: 127.4320
+    rtsp: rtsp://CHANGE_ME:554/stream7
+
+  - id: cctv-gwanjeo
+    name: 관저동 건양대병원네거리
+    type: cctv
+    lat: 36.2990
+    lon: 127.3400
+    rtsp: rtsp://CHANGE_ME:554/stream8
+
+  # ── 데모용 드론 채널 (mediamtx 테스트 스트림) ──────────────
+  # 실제 드론/소방차 장비 도입 시 rtsp 주소만 교체하면 됩니다.
+  - id: drone-1
+    name: 소방드론 1호 (데모)
+    type: drone
+    lat: 36.3504
+    lon: 127.3845
+    rtsp: rtsp://mediamtx:8554/drone1
+
+  - id: drone-2
+    name: 소방드론 2호 (데모)
+    type: drone
+    lat: 36.3320
+    lon: 127.4340
+    rtsp: rtsp://mediamtx:8554/drone2

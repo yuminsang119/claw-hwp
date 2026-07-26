@@ -1,0 +1,7 @@
+node_modules/
+.env
+data/state.json
+assets/*.mp4
+web/public/app.js
+web/public/app.js.map
+web/public/vendor/

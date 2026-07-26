@@ -1,0 +1,118 @@
+# 대전 재난 영상 매칭 대시보드 — 전체 스택
+#
+#   운영:  docker compose up -d --wait
+#   데모:  docker compose --profile demo up -d --wait   (가짜 드론 RTSP 포함)
+#
+# .env 파일에서 LIVEKIT_API_KEY / LIVEKIT_API_SECRET 등을 읽습니다 (.env.example 참고).
+
+services:
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  livekit:
+    image: livekit/livekit-server:v1.8
+    command: --config /etc/livekit.yaml
+    environment:
+      LIVEKIT_KEYS: "${LIVEKIT_API_KEY}: ${LIVEKIT_API_SECRET}"
+    volumes:
+      - ./config/livekit.yaml:/etc/livekit.yaml:ro
+    ports:
+      - "7880:7880"
+      - "7881:7881"
+      - "50000-50200:50000-50200/udp"
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  ingress:
+    image: livekit/ingress:v1.4
+    environment:
+      INGRESS_CONFIG_BODY: |
+        api_key: ${LIVEKIT_API_KEY}
+        api_secret: ${LIVEKIT_API_SECRET}
+        ws_url: ws://livekit:7880
+        redis:
+          address: redis:6379
+        rtmp_port: 1935
+        http_relay_port: 9090
+        logging:
+          level: info
+    ports:
+      - "1935:1935"
+    depends_on:
+      redis:
+        condition: service_healthy
+      livekit:
+        condition: service_started
+
+  backend:
+    build: .
+    environment:
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET}
+      LIVEKIT_WS_URL: ws://livekit:7880
+      LIVEKIT_WS_URL_PUBLIC: ${LIVEKIT_WS_URL_PUBLIC:-ws://localhost:7880}
+      DISASTER_API_KEY: ${DISASTER_API_KEY:-}
+      DISASTER_API_URL: ${DISASTER_API_URL:-}
+      DISASTER_REGION_FILTER: ${DISASTER_REGION_FILTER:-대전}
+      POLL_INTERVAL_MS: ${POLL_INTERVAL_MS:-30000}
+      MATCH_RADIUS_M: ${MATCH_RADIUS_M:-1500}
+      MATCH_MAX_CAMERAS: ${MATCH_MAX_CAMERAS:-9}
+      EVENT_TTL_MIN: ${EVENT_TTL_MIN:-60}
+      PUBLISH_IDLE_TTL_MIN: ${PUBLISH_IDLE_TTL_MIN:-10}
+      TILE_URL: ${TILE_URL:-}
+      VWORLD_KEY: ${VWORLD_KEY:-}
+      KAKAO_KEY: ${KAKAO_KEY:-}
+    volumes:
+      - ./config/cameras.yaml:/app/config/cameras.yaml:ro
+      - state:/app/data
+    ports:
+      - "3000:3000"
+    depends_on:
+      livekit:
+        condition: service_started
+      ingress:
+        condition: service_started
+
+  # ── 데모 전용: 가짜 드론 RTSP 피드 ────────────────────────
+  mediamtx:
+    image: bluenviron/mediamtx:1.9.3
+    profiles: [demo]
+    volumes:
+      - ./config/mediamtx.yml:/mediamtx.yml:ro
+    ports:
+      - "8554:8554"
+
+  sample-drone-1:
+    image: linuxserver/ffmpeg:latest
+    profiles: [demo]
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >
+        sleep 3 && ffmpeg -re -f lavfi -i testsrc2=size=1280x720:rate=15
+        -c:v libx264 -preset veryfast -tune zerolatency -g 30 -pix_fmt yuv420p
+        -f rtsp -rtsp_transport tcp rtsp://mediamtx:8554/drone1
+    restart: unless-stopped
+    depends_on:
+      - mediamtx
+
+  sample-drone-2:
+    image: linuxserver/ffmpeg:latest
+    profiles: [demo]
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >
+        sleep 3 && ffmpeg -re -f lavfi -i smptehdbars=size=1280x720:rate=15
+        -c:v libx264 -preset veryfast -tune zerolatency -g 30 -pix_fmt yuv420p
+        -f rtsp -rtsp_transport tcp rtsp://mediamtx:8554/drone2
+    restart: unless-stopped
+    depends_on:
+      - mediamtx
+
+volumes:
+  state:

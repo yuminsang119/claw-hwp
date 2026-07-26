@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>대전 재난 영상 매칭 대시보드</title>
+  <link rel="stylesheet" href="/vendor/leaflet.css" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header id="topbar">
+    <h1>🚒 대전 재난 영상 매칭</h1>
+    <span id="conn-status" class="badge">연결 중…</span>
+    <form id="address-form">
+      <input id="address-input" type="text" placeholder="주소/지역명으로 수동 재난 지정 (예: 서구 둔산동)" />
+      <button type="submit">지정</button>
+    </form>
+  </header>
+
+  <main>
+    <aside id="sidebar">
+      <h2>재난 상황</h2>
+      <ul id="event-list"><li class="empty">활성 재난 없음 — 지도를 클릭하거나 주소를 입력해 수동 지정</li></ul>
+      <h2>카메라</h2>
+      <ul id="camera-list"></ul>
+    </aside>
+    <section id="map"></section>
+    <section id="grid-panel">
+      <h2 id="grid-title">영상</h2>
+      <div id="video-grid"><p class="empty">재난을 선택하면 주변 영상이 표시됩니다</p></div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

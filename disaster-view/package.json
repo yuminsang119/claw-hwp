@@ -1,0 +1,27 @@
+{
+  "name": "disaster-view",
+  "version": "0.1.0",
+  "private": true,
+  "description": "대전시 재난 영상 매칭 대시보드 — LiveKit 기반 CCTV/드론 실시간 모니터링",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build-web.mjs",
+    "dev": "node --env-file=.env server/index.js",
+    "start": "node server/index.js",
+    "test": "node --test tests/"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "js-yaml": "^4.1.0",
+    "livekit-server-sdk": "^2.9.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0",
+    "leaflet": "^1.9.4",
+    "livekit-client": "^2.9.0"
+  }
+}

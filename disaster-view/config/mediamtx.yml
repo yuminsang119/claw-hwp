@@ -1,0 +1,8 @@
+# 데모용 RTSP 서버 — 샘플 드론 영상을 흘려보내는 용도 (--profile demo)
+rtspAddress: :8554
+rtmp: no
+hls: no
+webrtc: no
+srt: no
+paths:
+  all_others:
